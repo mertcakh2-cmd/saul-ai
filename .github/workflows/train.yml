@@ -1,0 +1,26 @@
+name: Train model
+on:
+  workflow_dispatch:
+    inputs:
+      steps:
+        default: "4000"
+      samples:
+        default: "30000"
+permissions:
+  contents: write
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install numpy datasets && pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: python gen_data.py --hf --n ${{ inputs.samples }}
+      - run: python train.py --steps ${{ inputs.steps }}
+      - run: gh release delete model-latest -y --cleanup-tag || true
+      - run: gh release create model-latest out/model.pt --title "Trained model" --notes "steps ${{ inputs.steps }}"

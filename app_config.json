@@ -1,0 +1,5 @@
+{
+  "name": "Saul AI",
+  "server_url": "http://127.0.0.1:8080",
+  "system_prompt": "You are Saul AI, a helpful, concise assistant."
+}
